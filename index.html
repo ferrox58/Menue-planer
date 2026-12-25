@@ -8,6 +8,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="MenüPlaner" />
   <title>MenüPlaner – Wochenplan, Rezepte, Ordner &amp; Einkaufsliste</title>
+  <!-- Tab-Icon (Favicon) im MenüPlaner-Design (Inline-SVG, ohne Extra-Datei) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232d6a4f'/%3E%3Cg transform='translate(14 14) scale(1.5)' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2'/%3E%3Cpath d='M7 2v20'/%3E%3Cpath d='M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7'/%3E%3C/g%3E%3C/svg%3E" />
   <style>
     /* =====================================================================
        DESIGN TOKENS & THEMING (Waldgrün / Salbeigrün – Light & Dark Mode)
@@ -54,39 +56,42 @@
     }
 
     [data-theme="dark"] {
-      --bg: #111915;
-      --surface: #1a241f;
-      --surface-alt: #202d26;
-      --surface-hover: #26382f;
-      --border: #2c3e35;
-      --border-strong: #3e584a;
-      --text: #e6efe9;
-      --text-muted: #9eb3a7;
-      --text-subtle: #7a9284;
+      --bg: #050505;
+      --surface: #0e0618;
+      --surface-alt: #18082b;
+      --surface-hover: #3B0A6B;
+      --border: #3B0A6B;
+      --border-strong: #5c1da0;
+      --text: #f3f0fa;
+      --text-muted: #b8a8d4;
+      --text-subtle: #8f7db3;
 
-      --primary: #52b788;
-      --primary-hover: #67c79a;
-      --secondary: #40916c;
-      --primary-soft: #1d3529;
-      --primary-border: #315e48;
-      --accent-text: #0e1713;
+      --primary: #00E5FF;
+      --primary-hover: #4df0ff;
+      --secondary: #c28aff;
+      --primary-soft: #3B0A6B;
+      --primary-border: #00a3b8;
+      --accent-text: #050505;
 
-      --danger: #e27474;
-      --danger-soft: #3a1f1f;
-      --warning: #f1c066;
-      --warning-soft: #362a14;
-      --warning-border: #664d1f;
-      --success: #74d9a6;
-      --success-soft: #183526;
-      --success-border: #2f664a;
+      --danger: #ff5c8a;
+      --danger-soft: #2e0a19;
+      --warning: #ffd166;
+      --warning-soft: #2b1f07;
+      --warning-border: #6e4e10;
+      --success: #2ef2b8;
+      --success-soft: #092920;
+      --success-border: #136b4f;
 
-      --today-bg: #1b2d24;
-      --today-border: #52b788;
+      --today-bg: #1c0736;
+      --today-border: #00E5FF;
 
-      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
-      --shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
-      --shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.6);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.75);
+      --shadow: 0 4px 16px rgba(59, 10, 107, 0.45);
+      --shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.85), 0 0 24px rgba(59, 10, 107, 0.35);
     }
+    [data-theme="dark"] .modal-backdrop { background: rgba(5, 5, 5, 0.78); }
+    [data-theme="dark"] .btn-soft:hover { background: #4f108d; border-color: #00E5FF; }
+    [data-theme="dark"] .chip.active .chip-count { background: rgba(5, 5, 5, 0.2); color: #050505; }
 
     /* =====================================================================
        BASIS & RESET
@@ -1125,7 +1130,11 @@
       box-shadow: var(--shadow-lg);
       animation: toastIn 0.2s ease;
     }
-    [data-theme="dark"] .toast { background: #e6efe9; color: #111915; }
+    [data-theme="dark"] .toast {
+      background: #3B0A6B;
+      color: #f3f0fa;
+      border: 1px solid #00E5FF;
+    }
     @keyframes toastIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
     /* =====================================================================
