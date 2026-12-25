@@ -208,6 +208,94 @@
       gap: 6px;
       flex-shrink: 0;
     }
+    .sync-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--text-subtle);
+      flex-shrink: 0;
+      display: inline-block;
+    }
+    .sync-dot.ok { background: var(--success); }
+    .sync-dot.dirty { background: var(--warning); }
+    .sync-dot.error { background: var(--danger); }
+    .sync-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sync-status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 13px;
+    }
+    .password-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .password-wrap .input { padding-right: 42px; }
+    .password-toggle {
+      position: absolute;
+      right: 4px;
+      width: 34px;
+      height: 34px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+    }
+    .password-toggle:hover { background: var(--surface-hover); color: var(--text); }
+    details.sync-guide {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    details.sync-guide summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    details.sync-guide summary::-webkit-details-marker { display: none; }
+    details.sync-guide ol {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .diff-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .diff-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 12.5px;
+    }
+    .diff-box strong { display: block; margin-bottom: 4px; font-size: 13px; color: var(--primary); }
+    @media (max-width: 768px) {
+      .diff-grid { grid-template-columns: 1fr; }
+    }
 
     /* Smartphone Bottom-Navigation */
     .bottom-nav {
@@ -1135,6 +1223,10 @@
       </nav>
 
       <div class="header-actions">
+        <button class="btn" id="btnOpenSyncHeader" type="button" title="Cloud-Sync &amp; Einstellungen">
+          <span class="sync-dot" id="headerSyncDot"></span>
+          <span class="hide-mobile">Sync</span>
+        </button>
         <button class="btn btn-primary" id="btnOpenImportHeader" type="button">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
           <span class="hide-mobile">Importieren</span>
@@ -1266,7 +1358,7 @@
             <div class="form-grid">
               <div class="form-field">
                 <label for="extraAmount">Menge</label>
-                <input id="extraAmount" class="input" type="number" step="any" min="0" placeholder="z. B. 2" />
+                <input id="extraAmount" class="input" type="number" step="any" min="0" placeholder="z. B. 1" />
               </div>
               <div class="form-field">
                 <label for="extraUnit">Einheit</label>
@@ -1277,16 +1369,34 @@
               <label for="extraDept">Abteilung</label>
               <select id="extraDept" class="select"></select>
             </div>
-            <button class="btn btn-primary btn-block" type="submit">+ Hinzufügen</button>
+            <button class="btn btn-primary btn-block" type="submit">+ Zur Liste hinzufügen</button>
           </form>
         </aside>
       </div>
     </section>
 
-    <!-- TAB 4: BACKUP & DATEN -->
+    <!-- TAB 4: BACKUP, SYNC & DATEN -->
     <section id="tab-backup" class="hidden">
       <div class="stat-row" id="backupStats"></div>
       <div class="backup-grid">
+        <div class="panel" style="grid-column: 1 / -1;">
+          <div class="sync-status-row" style="margin-bottom:10px;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="sync-dot" id="tabSyncDot"></span>
+              <h3 class="panel-title" style="margin:0;">Cloud-Sync (Privates GitHub Gist)</h3>
+            </div>
+            <span id="tabSyncStatusText" class="badge">Nicht eingerichtet</span>
+          </div>
+          <p style="margin:0 0 12px; color:var(--text-muted); font-size:13px;">
+            Gleiche deine Rezepte, Ordner, Wochenpläne und Einkaufslisten sicher zwischen PC und Handy über ein <strong>privates GitHub Gist</strong> ab. Dein Token bleibt ausschließlich lokal in diesem Browser.
+          </p>
+          <div class="toolbar-group">
+            <button class="btn btn-primary" id="btnTabSyncUpload" type="button">In Cloud speichern</button>
+            <button class="btn btn-soft" id="btnTabSyncDownload" type="button">Aus Cloud laden</button>
+            <button class="btn" id="btnTabSyncConfig" type="button">Sync einrichten / verwalten</button>
+          </div>
+        </div>
+
         <div class="panel">
           <h3 class="panel-title">Backup exportieren (JSON)</h3>
           <p style="margin:0 0 14px; color:var(--text-muted); font-size:13px;">
@@ -1330,47 +1440,149 @@
     </button>
     <button class="bottom-nav-btn" data-tab="backup" type="button">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-      <span>Backup</span>
+      <span>Sync/Mehr</span>
     </button>
   </nav>
 
   <!-- ===================================================================
-       MODAL: ORDNER VERWALTEN (Anlegen, Bearbeiten, Sortieren, Löschen)
+       MODAL: GITHUB GIST CLOUD-SYNC EINSTELLUNGEN
        =================================================================== -->
-  <div id="folderManagerModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="folderManagerTitle">
+  <div id="syncModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span class="sync-dot" id="modalSyncDot"></span>
+          <h3 id="syncModalTitle">Cloud-Sync (GitHub Gist)</h3>
+        </div>
+        <button class="btn btn-ghost btn-icon" data-close="syncModal" type="button" aria-label="Schließen">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="sync-card">
+          <div class="sync-status-row">
+            <strong id="syncStatusLabel">Nicht eingerichtet</strong>
+            <span id="syncLastTimes" style="font-size:12px; color:var(--text-muted);"></span>
+          </div>
+          <div class="toolbar-group">
+            <button class="btn btn-primary" id="btnSyncUpload" type="button">↑ In Cloud speichern</button>
+            <button class="btn btn-soft" id="btnSyncDownload" type="button">↓ Aus Cloud laden</button>
+            <button class="btn" id="btnSyncTest" type="button">Verbindung testen</button>
+          </div>
+          <div id="syncBanner" class="status-banner hidden"></div>
+        </div>
+
+        <div class="status-banner warning" style="font-size:12.5px;">
+          <strong>Sicherheitshinweis:</strong> Trage dein GitHub-Token <strong>niemals</strong> fest in den Code deiner öffentlichen <code>index.html</code> ein! Es wird hier ausschließlich lokal in diesem Browser gespeichert und nie ins Backup oder Gist exportiert.
+        </div>
+
+        <div class="form-grid">
+          <div class="form-field full">
+            <label for="syncTokenInput">GitHub Personal Access Token (PAT, Scope: <code>gist</code>)</label>
+            <div class="password-wrap">
+              <input id="syncTokenInput" class="input" type="password" autocomplete="off" spellcheck="false" placeholder="ghp_..." />
+              <button type="button" class="password-toggle" id="btnToggleSyncToken" title="Token anzeigen/verstecken" aria-label="Token anzeigen/verstecken">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-field full">
+            <label class="toggle-pill" style="width:100%;">
+              <input type="checkbox" id="syncRememberToken" checked />
+              Token auf diesem Gerät merken (sonst nur bis zum Schließen des Tabs)
+            </label>
+          </div>
+
+          <div class="form-field">
+            <label for="syncGistIdInput">Gist-ID (oder komplette Gist-URL)</label>
+            <input id="syncGistIdInput" class="input" type="text" autocomplete="off" spellcheck="false" placeholder="z. B. a1b2c3d4e5f6... oder URL" />
+          </div>
+
+          <div class="form-field">
+            <label for="syncFilenameInput">Dateiname im Gist</label>
+            <input id="syncFilenameInput" class="input" type="text" autocomplete="off" value="menueplaner-sync.json" />
+          </div>
+        </div>
+
+        <div class="toolbar-group">
+          <button class="btn btn-soft" id="btnSyncSaveConfig" type="button">Einstellungen speichern</button>
+          <button class="btn" id="btnSyncCreateGist" type="button">+ Neues privates Gist erstellen</button>
+          <button class="btn btn-danger" id="btnSyncClearConfig" type="button">Zugangsdaten hier löschen</button>
+        </div>
+
+        <details class="sync-guide">
+          <summary><span>Anleitung: In 3 Minuten einrichten (PC &amp; Handy)</span><span>▾</span></summary>
+          <ol>
+            <li>Auf GitHub einloggen → <strong>Settings → Developer settings → Personal access tokens → Tokens (classic)</strong> → <strong>Generate new token (classic)</strong>.</li>
+            <li>Name vergeben (z. B. <code>MenüPlaner</code>), Ablaufdatum wählen und <strong>nur</strong> den Haken bei <code>gist</code> setzen → Token erstellen und sofort kopieren.</li>
+            <li>Token hier oben einfügen und auf <strong>„+ Neues privates Gist erstellen“</strong> klicken – die Gist-ID wird automatisch eingetragen und dein aktueller Stand hochgeladen.</li>
+            <li>Auf dem <strong>Handy</strong> dieselbe Seite öffnen → <strong>Sync</strong> → dasselbe Token und dieselbe <strong>Gist-ID</strong> eintragen → <strong>„↓ Aus Cloud laden“</strong>.</li>
+            <li>Danach immer manuell nach Änderungen auf <strong>„↑ In Cloud speichern“</strong> bzw. am anderen Gerät auf <strong>„↓ Aus Cloud laden“</strong> tippen.</li>
+          </ol>
+        </details>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" data-close="syncModal" type="button">Schließen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL: SYNC-KONFLIKT / DOWNLOAD-VORSCHAU
+       =================================================================== -->
+  <div id="syncPreviewModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="syncPreviewTitle">
     <div class="modal modal-sm">
       <div class="modal-header">
-        <h3 id="folderManagerTitle">Ordner verwalten</h3>
+        <h3 id="syncPreviewTitle">Cloud-Stand prüfen</h3>
+        <button class="btn btn-ghost btn-icon" data-close="syncPreviewModal" type="button" aria-label="Schließen">×</button>
+      </div>
+      <div class="modal-body">
+        <div id="syncPreviewBanner" class="status-banner warning"></div>
+        <div id="syncPreviewDiff" class="diff-grid"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" data-close="syncPreviewModal" type="button">Abbrechen</button>
+        <button class="btn btn-primary" id="btnSyncPreviewConfirm" type="button">Übernehmen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL: ORDNER VERWALTEN (Anlegen, Bearbeiten, Sortieren, Löschen)
+       =================================================================== -->
+  <div id="folderManagerModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="folderFormHeading">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Ordner verwalten</h3>
         <button class="btn btn-ghost btn-icon" data-close="folderManagerModal" type="button" aria-label="Schließen">×</button>
       </div>
       <div class="modal-body">
-        <form id="folderEditForm" class="steps-box" style="display:flex; flex-direction:column; gap:10px;">
-          <strong id="folderFormHeading" style="color:var(--text);">Neuen Ordner anlegen</strong>
+        <form id="folderEditForm" class="sync-card">
+          <strong id="folderFormHeading" style="font-size:13.5px;">Neuen Ordner anlegen</strong>
           <div class="form-field">
-            <label for="folderNameInput">Ordner-Name *</label>
-            <input id="folderNameInput" class="input" type="text" required placeholder="z. B. Sommergerichte, Party" />
+            <label for="folderNameInput">Ordnername *</label>
+            <input id="folderNameInput" class="input" type="text" required placeholder="z. B. Meal Prep, Gäste, Sommer" />
           </div>
           <div class="form-field">
-            <label>Icon wählen</label>
+            <label>Symbol</label>
             <div id="folderEmojiPicker" class="emoji-picker"></div>
           </div>
           <div class="form-field">
-            <label>Farbe wählen</label>
+            <label>Farbe</label>
             <div id="folderColorPicker" class="color-picker"></div>
           </div>
-          <div style="display:flex; gap:6px;">
-            <button class="btn btn-primary" id="btnSaveFolder" type="submit" style="flex:1;">Speichern</button>
+          <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
             <button class="btn hidden" id="btnCancelFolderEdit" type="button">Abbrechen</button>
+            <button class="btn btn-primary" type="submit">Speichern</button>
           </div>
         </form>
 
         <div>
-          <strong style="display:block; margin-bottom:8px; font-size:13px;">Deine Ordner</strong>
+          <strong style="display:block; font-size:13px; margin-bottom:8px;">Vorhandene Ordner</strong>
           <div id="folderManageList" style="display:flex; flex-direction:column; gap:7px;"></div>
         </div>
       </div>
       <div class="modal-footer">
-        <button class="btn" data-close="folderManagerModal" type="button">Fertig</button>
+        <button class="btn" data-close="folderManagerModal" type="button">Schließen</button>
       </div>
     </div>
   </div>
@@ -1807,7 +2019,9 @@
         folders: "mp_folders_v3",
         plans: "mp_plans_v3",
         shopping: "mp_shopping_v3",
-        settings: "mp_settings_v3"
+        settings: "mp_settings_v3",
+        gistConfig: "menueplaner_gist_config_v1",
+        gistDirty: "menueplaner_gist_dirty_v1"
       };
       // Abwärtskompatible ältere Keys zum einmaligen automatischen Übernehmen
       const LEGACY_KEYS = {
@@ -2015,6 +2229,129 @@
 <\/script></head><body><h1>Cremige Tomaten-Gnocchi-Pfanne mit Mozzarella</h1></body></html>`;
 
       /* =================================================================
+         HILFSFUNKTIONEN (Speicher, Datum/KW, Sicherheit, Formatierung)
+         ================================================================= */
+      function uid(prefix = "id") {
+        return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+      }
+      function storageGet(key) {
+        if (!state.storageAvailable) return null;
+        try { return localStorage.getItem(key); } catch { return null; }
+      }
+      function storageSet(key, value) {
+        if (!state.storageAvailable) return;
+        try {
+          localStorage.setItem(key, value);
+        } catch {
+          state.storageAvailable = false;
+          const warn = document.getElementById("storageWarning");
+          if (warn) warn.classList.remove("hidden");
+        }
+      }
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+      function decodeHtmlEntities(str) {
+        const el = document.createElement("textarea");
+        el.innerHTML = String(str ?? "");
+        return el.value;
+      }
+      function isSafeHttpUrl(url) {
+        if (!url || typeof url !== "string") return false;
+        try {
+          const parsed = new URL(url.trim());
+          return parsed.protocol === "http:" || parsed.protocol === "https:";
+        } catch {
+          return false;
+        }
+      }
+      function formatNumberDE(num) {
+        const n = Number(num);
+        if (!isFinite(n)) return "";
+        const rounded = Math.round(n * 100) / 100;
+        return rounded.toLocaleString("de-DE", { maximumFractionDigits: 2 });
+      }
+      function getMonday(date) {
+        const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+        const day = d.getDay();
+        const diff = day === 0 ? -6 : 1 - day;
+        d.setDate(d.getDate() + diff);
+        return d;
+      }
+      function addDays(date, days) {
+        const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+        d.setDate(d.getDate() + days);
+        return d;
+      }
+      function isSameDay(a, b) {
+        return a.getFullYear() === b.getFullYear() &&
+          a.getMonth() === b.getMonth() &&
+          a.getDate() === b.getDate();
+      }
+      function fmtShortDate(date) {
+        const dd = String(date.getDate()).padStart(2, "0");
+        const mm = String(date.getMonth() + 1).padStart(2, "0");
+        return `${dd}.${mm}`;
+      }
+      function getISOWeekInfo(date) {
+        const target = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+        const dayNr = (target.getUTCDay() + 6) % 7;
+        target.setUTCDate(target.getUTCDate() - dayNr + 3);
+        const isoYear = target.getUTCFullYear();
+        const firstThursday = new Date(Date.UTC(isoYear, 0, 4));
+        const firstDayNr = (firstThursday.getUTCDay() + 6) % 7;
+        firstThursday.setUTCDate(firstThursday.getUTCDate() - firstDayNr + 3);
+        const week = 1 + Math.round((target - firstThursday) / 604800000);
+        const key = `${isoYear}-W${String(week).padStart(2, "0")}`;
+        return { week, year: isoYear, key };
+      }
+      function getCurrentWeekKey() {
+        return getISOWeekInfo(state.currentMonday).key;
+      }
+      function getRecipeById(id) {
+        return state.recipes.find(r => r.id === id) || null;
+      }
+      function getFolderById(id) {
+        return state.folders.find(f => f.id === id) || null;
+      }
+      function normalizeRecipe(r) {
+        const obj = r && typeof r === "object" ? r : {};
+        const rawIngredients = Array.isArray(obj.ingredients) ? obj.ingredients : [];
+        const ingredients = rawIngredients.map(ing => {
+          if (typeof ing === "string") return parseIngredientLine(ing);
+          if (!ing || typeof ing !== "object") return null;
+          const name = String(ing.name || "").trim();
+          if (!name) return null;
+          const rawAmt = ing.amount;
+          const amount = (rawAmt === null || rawAmt === undefined || rawAmt === "") ? null : Number(rawAmt);
+          return {
+            amount: amount !== null && isNaN(amount) ? null : amount,
+            unit: String(ing.unit ?? "").trim(),
+            name,
+            dept: ing.dept && DEPARTMENTS.includes(ing.dept) ? ing.dept : guessDepartment(name)
+          };
+        }).filter(Boolean);
+
+        return {
+          id: String(obj.id || uid("rec")),
+          name: String(obj.name || "Unbenanntes Rezept").trim(),
+          category: CATEGORIES.includes(obj.category) ? obj.category : "Hauptgericht",
+          tags: Array.isArray(obj.tags) ? obj.tags.map(t => String(t).trim()).filter(Boolean) : [],
+          folderIds: Array.isArray(obj.folderIds) ? obj.folderIds.filter(Boolean) : [],
+          prepTime: Math.max(1, parseInt(obj.prepTime, 10) || 30),
+          portions: Math.max(1, parseInt(obj.portions, 10) || 4),
+          sourceUrl: isSafeHttpUrl(obj.sourceUrl) ? obj.sourceUrl.trim() : "",
+          instructions: String(obj.instructions || "").trim(),
+          ingredients
+        };
+      }
+
+      /* =================================================================
          STATE
          ================================================================= */
       const state = {
@@ -2042,104 +2379,363 @@
         detailPortions: 4,
         assignRecipeId: null,
         confirmCallback: null,
-        storageAvailable: true
+        storageAvailable: true,
+        syncConfig: {
+          token: "",
+          gistId: "",
+          filename: "menueplaner-sync.json",
+          rememberToken: true,
+          lastSyncedRemoteAt: "",
+          lastUploadAt: "",
+          lastDownloadAt: ""
+        },
+        syncDirty: false,
+        syncLastError: "",
+        syncPreviewCallback: null
       };
+      function saveRecipes() { storageSet(STORAGE_KEYS.recipes, JSON.stringify(state.recipes)); markSyncDirty(); }
+      function saveFolders() { storageSet(STORAGE_KEYS.folders, JSON.stringify(state.folders)); markSyncDirty(); }
+      function savePlans() { storageSet(STORAGE_KEYS.plans, JSON.stringify(state.plans)); markSyncDirty(); }
+      function saveShopping() { storageSet(STORAGE_KEYS.shopping, JSON.stringify(state.shopping)); markSyncDirty(); }
+      function saveSettings() { storageSet(STORAGE_KEYS.settings, JSON.stringify(state.settings)); }
+
+      function markSyncDirty() {
+        state.syncDirty = true;
+        storageSet(STORAGE_KEYS.gistDirty, "1");
+        updateSyncStatusUI();
+      }
+      function clearSyncDirty() {
+        state.syncDirty = false;
+        storageSet(STORAGE_KEYS.gistDirty, "0");
+        updateSyncStatusUI();
+      }
 
       /* =================================================================
-         HILFSFUNKTIONEN
+         GITHUB GIST SYNC (Token strikt getrennt in eigenem Key!)
          ================================================================= */
-      function getMonday(date) {
-        const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-        const day = d.getDay();
-        d.setDate(d.getDate() - day + (day === 0 ? -6 : 1));
-        return d;
+      function extractGistId(raw) {
+        const s = String(raw || "").trim();
+        if (!s) return "";
+        const m = s.match(/gist\.github\.com\/(?:[^\/]+\/)?([a-f0-9]+)/i);
+        if (m) return m[1];
+        return s.replace(/[^a-zA-Z0-9]/g, "");
       }
-      function addDays(date, days) {
-        const d = new Date(date);
-        d.setDate(d.getDate() + days);
-        return d;
-      }
-      function getISOWeekInfo(monday) {
-        const d = new Date(Date.UTC(monday.getFullYear(), monday.getMonth(), monday.getDate()));
-        d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay() || 7));
-        const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
-        const week = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
-        const year = d.getUTCFullYear();
-        return { year, week, key: `${year}-W${String(week).padStart(2, "0")}` };
-      }
-      function getCurrentWeekKey() { return getISOWeekInfo(state.currentMonday).key; }
-      function fmtShortDate(d) { return d.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" }); }
-      function isSameDay(a, b) {
-        return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
-      }
-      function uid(p = "id") { return `${p}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`; }
-      function escapeHtml(s) {
-        return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-      }
-      function decodeHtmlEntities(str) {
-        if (!str) return "";
-        const doc = new DOMParser().parseFromString(String(str), "text/html");
-        return (doc.documentElement.textContent || "").trim();
-      }
-      function isSafeHttpUrl(url) {
-        if (!url) return false;
+      function loadSyncConfig() {
         try {
-          const parsed = new URL(url.trim());
-          return parsed.protocol === "http:" || parsed.protocol === "https:";
-        } catch { return false; }
-      }
-      function formatNumberDE(num) {
-        if (num === null || num === undefined || num === "" || isNaN(num)) return "";
-        const rounded = Math.round(Number(num) * 100) / 100;
-        if (Math.abs(rounded - Math.round(rounded)) < 0.005) return String(Math.round(rounded));
-        return String(rounded).replace(/\.?0+$/, "").replace(".", ",");
-      }
-      function getRecipeById(id) { return state.recipes.find(r => r.id === id) || null; }
-      function getFolderById(id) { return state.folders.find(f => f.id === id) || null; }
-      function normalizeRecipe(r) {
-        let folderIds = Array.isArray(r.folderIds) ? r.folderIds.slice() : [];
-        // Abwärtskompatibilität: älteres einzelnes `folder`-Feld
-        if (!folderIds.length && typeof r.folder === "string" && r.folder.trim()) {
-          const match = state.folders.find(f => f.name.toLowerCase() === r.folder.trim().toLowerCase());
-          if (match) folderIds = [match.id];
-          else {
-            const nf = { id: uid("fld"), name: r.folder.trim(), icon: "📁", color: "#2d6a4f" };
-            state.folders.push(nf);
-            folderIds = [nf.id];
+          const raw = storageGet(STORAGE_KEYS.gistConfig);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            state.syncConfig = { ...state.syncConfig, ...parsed };
           }
+          if (!state.syncConfig.rememberToken) {
+            try { state.syncConfig.token = sessionStorage.getItem("mp_gist_session_token") || ""; } catch {}
+          }
+          state.syncDirty = storageGet(STORAGE_KEYS.gistDirty) === "1";
+        } catch {}
+        updateSyncStatusUI();
+      }
+      function saveSyncConfig() {
+        const toStore = { ...state.syncConfig };
+        if (!toStore.rememberToken) {
+          try { sessionStorage.setItem("mp_gist_session_token", toStore.token || ""); } catch {}
+          toStore.token = "";
+        } else {
+          try { sessionStorage.removeItem("mp_gist_session_token"); } catch {}
         }
+        storageSet(STORAGE_KEYS.gistConfig, JSON.stringify(toStore));
+        updateSyncStatusUI();
+      }
+      function formatDateTimeDE(iso) {
+        if (!iso) return "–";
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return "–";
+        return d.toLocaleString("de-DE", { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" });
+      }
+      function updateSyncStatusUI() {
+        const hasCreds = !!(state.syncConfig.token && state.syncConfig.gistId);
+        let cls = "";
+        let label = "Nicht eingerichtet";
+        if (state.syncLastError) {
+          cls = "error";
+          label = "Sync-Fehler";
+        } else if (hasCreds && state.syncDirty) {
+          cls = "dirty";
+          label = "Lokale Änderungen ungespeichert";
+        } else if (hasCreds) {
+          cls = "ok";
+          label = state.syncConfig.lastSyncedRemoteAt
+            ? `Synchronisiert (${formatDateTimeDE(state.syncConfig.lastSyncedRemoteAt)})`
+            : "Verbunden";
+        }
+        ["headerSyncDot", "tabSyncDot", "modalSyncDot"].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.className = `sync-dot${cls ? " " + cls : ""}`;
+        });
+        const ts = document.getElementById("tabSyncStatusText");
+        if (ts) ts.textContent = label;
+        const sl = document.getElementById("syncStatusLabel");
+        if (sl) sl.textContent = label;
+        const lt = document.getElementById("syncLastTimes");
+        if (lt) {
+          const parts = [];
+          if (state.syncConfig.lastUploadAt) parts.push(`Upload: ${formatDateTimeDE(state.syncConfig.lastUploadAt)}`);
+          if (state.syncConfig.lastDownloadAt) parts.push(`Download: ${formatDateTimeDE(state.syncConfig.lastDownloadAt)}`);
+          lt.textContent = parts.join(" · ");
+        }
+      }
+      function setSyncBanner(msg, type = "success") {
+        const b = document.getElementById("syncBanner");
+        if (!b) return;
+        if (!msg) { b.classList.add("hidden"); return; }
+        b.className = `status-banner ${type}`;
+        b.textContent = msg;
+        b.classList.remove("hidden");
+      }
+      function buildSyncPayload() {
         return {
-          ...r,
-          id: r.id || uid("rec"),
-          name: r.name || "Unbenanntes Rezept",
-          category: r.category || "Hauptgericht",
-          tags: Array.isArray(r.tags) ? r.tags : [],
-          folderIds: folderIds.filter((v, i, a) => a.indexOf(v) === i),
-          prepTime: Number(r.prepTime) || 30,
-          portions: Number(r.portions) || 4,
-          sourceUrl: isSafeHttpUrl(r.sourceUrl) ? r.sourceUrl : "",
-          ingredients: Array.isArray(r.ingredients) ? r.ingredients : [],
-          instructions: r.instructions || ""
+          schemaVersion: 3,
+          exportedAt: new Date().toISOString(),
+          folders: state.folders,
+          recipes: state.recipes,
+          weeklyPlans: state.plans,
+          shopping: state.shopping,
+          settings: state.settings
         };
       }
-
-      /* =================================================================
-         STORAGE (mit try/catch & Warnhinweis)
-         ================================================================= */
-      function storageGet(key) {
-        try { return localStorage.getItem(key); } catch { state.storageAvailable = false; return null; }
+      function summarizeData(data) {
+        const recipes = Array.isArray(data.recipes) ? data.recipes.length : 0;
+        const folders = Array.isArray(data.folders) ? data.folders.length : 0;
+        const plansObj = data.weeklyPlans || data.plans || {};
+        const plannedDays = Object.values(plansObj).reduce((acc, w) => acc + Object.values(w || {}).filter(d => d && Object.keys(d).length > 0).length, 0);
+        const shopObj = data.shopping || {};
+        const extras = Object.values(shopObj).reduce((acc, w) => acc + (Array.isArray(w?.extras) ? w.extras.length : 0), 0);
+        return { recipes, folders, plannedDays, extras };
       }
-      function storageSet(key, val) {
-        try { localStorage.setItem(key, val); } catch {
-          state.storageAvailable = false;
-          document.getElementById("storageWarning").classList.remove("hidden");
+      function mapGistHttpError(status) {
+        if (status === 401) return "Token ungültig oder abgelaufen (HTTP 401).";
+        if (status === 403) return "Zugriff verweigert: Prüfe die `gist`-Berechtigung oder das Rate-Limit (HTTP 403).";
+        if (status === 404) return "Gist-ID nicht gefunden oder Token hat keinen Zugriff (HTTP 404).";
+        if (status === 422) return "Ungültige Anfrage an die GitHub-API (HTTP 422).";
+        return `GitHub-API-Fehler (HTTP ${status}).`;
+      }
+      async function gistRequest(path, { method = "GET", body = null, token = state.syncConfig.token } = {}) {
+        const headers = {
+          "Accept": "application/vnd.github+json",
+          "Authorization": `Bearer ${token}`,
+          "X-GitHub-Api-Version": "2022-11-28"
+        };
+        if (body !== null) headers["Content-Type"] = "application/json";
+        const res = await fetch(`https://api.github.com${path}`, {
+          method,
+          headers,
+          cache: "no-store",
+          body: body !== null ? JSON.stringify(body) : undefined
+        });
+        if (!res.ok) {
+          throw new Error(mapGistHttpError(res.status));
+        }
+        return res.json();
+      }
+      function readSyncInputsIntoState() {
+        state.syncConfig.token = document.getElementById("syncTokenInput").value.trim();
+        state.syncConfig.gistId = extractGistId(document.getElementById("syncGistIdInput").value);
+        state.syncConfig.filename = document.getElementById("syncFilenameInput").value.trim() || "menueplaner-sync.json";
+        state.syncConfig.rememberToken = document.getElementById("syncRememberToken").checked;
+        document.getElementById("syncGistIdInput").value = state.syncConfig.gistId;
+        document.getElementById("syncFilenameInput").value = state.syncConfig.filename;
+        saveSyncConfig();
+      }
+      function openSyncModal() {
+        document.getElementById("syncTokenInput").value = state.syncConfig.token || "";
+        document.getElementById("syncGistIdInput").value = state.syncConfig.gistId || "";
+        document.getElementById("syncFilenameInput").value = state.syncConfig.filename || "menueplaner-sync.json";
+        document.getElementById("syncRememberToken").checked = !!state.syncConfig.rememberToken;
+        setSyncBanner("");
+        updateSyncStatusUI();
+        document.getElementById("syncModal").classList.remove("hidden");
+      }
+      function openSyncPreview(title, bannerText, bannerType, localData, remoteData, localTime, remoteTime, confirmLabel, onConfirm) {
+        const lSum = summarizeData(localData);
+        const rSum = summarizeData(remoteData);
+        document.getElementById("syncPreviewTitle").textContent = title;
+        const b = document.getElementById("syncPreviewBanner");
+        b.className = `status-banner ${bannerType}`;
+        b.textContent = bannerText;
+        document.getElementById("syncPreviewDiff").innerHTML = `
+          <div class="diff-box">
+            <strong>Lokal (dieses Gerät)</strong>
+            <div>Rezepte: ${lSum.recipes}</div>
+            <div>Ordner: ${lSum.folders}</div>
+            <div>Geplante Tage: ${lSum.plannedDays}</div>
+            <div>Extra-Artikel: ${lSum.extras}</div>
+            <div style="margin-top:4px;color:var(--text-subtle);">Stand: ${escapeHtml(localTime)}</div>
+          </div>
+          <div class="diff-box">
+            <strong>Cloud (GitHub Gist)</strong>
+            <div>Rezepte: ${rSum.recipes}</div>
+            <div>Ordner: ${rSum.folders}</div>
+            <div>Geplante Tage: ${rSum.plannedDays}</div>
+            <div>Extra-Artikel: ${rSum.extras}</div>
+            <div style="margin-top:4px;color:var(--text-subtle);">Stand: ${escapeHtml(remoteTime)}</div>
+          </div>
+        `;
+        document.getElementById("btnSyncPreviewConfirm").textContent = confirmLabel;
+        state.syncPreviewCallback = onConfirm;
+        document.getElementById("syncPreviewModal").classList.remove("hidden");
+      }
+      async function readGistJsonFile(gistObj) {
+        const files = gistObj.files || {};
+        const wanted = state.syncConfig.filename || "menueplaner-sync.json";
+        const fileObj = files[wanted] || Object.values(files).find(f => f && f.filename && f.filename.endsWith(".json"));
+        if (!fileObj) throw new Error(`Keine passende JSON-Datei (${wanted}) im Gist gefunden.`);
+        let rawContent = fileObj.content || "";
+        if (fileObj.truncated && fileObj.raw_url) {
+          const r = await fetch(fileObj.raw_url, { cache: "no-store" });
+          if (!r.ok) throw new Error("Gekürzte Gist-Datei konnte nicht nachgeladen werden.");
+          rawContent = await r.text();
+        }
+        try { return JSON.parse(rawContent); } catch { throw new Error("Die Datei im Gist enthält kein gültiges JSON."); }
+      }
+      async function syncCreatePrivateGist() {
+        readSyncInputsIntoState();
+        if (!state.syncConfig.token) return setSyncBanner("Bitte zuerst ein GitHub-Token eingeben.", "error");
+        try {
+          setSyncBanner("Erstelle privates Gist...", "warning");
+          const payload = buildSyncPayload();
+          const created = await gistRequest("/gists", {
+            method: "POST",
+            body: {
+              description: "MenüPlaner Cloud-Sync",
+              public: false,
+              files: { [state.syncConfig.filename]: { content: JSON.stringify(payload, null, 2) } }
+            }
+          });
+          state.syncConfig.gistId = created.id;
+          state.syncConfig.lastSyncedRemoteAt = created.updated_at || new Date().toISOString();
+          state.syncConfig.lastUploadAt = new Date().toISOString();
+          state.syncLastError = "";
+          document.getElementById("syncGistIdInput").value = created.id;
+          saveSyncConfig();
+          clearSyncDirty();
+          setSyncBanner(`✓ Privates Gist erstellt & gespeichert (ID: ${created.id})`, "success");
+          showToast("Privates Gist erstellt");
+        } catch (err) {
+          state.syncLastError = err.message;
+          updateSyncStatusUI();
+          setSyncBanner(err.message || "Netzwerkfehler beim Erstellen des Gists.", "error");
         }
       }
-      function saveRecipes() { storageSet(STORAGE_KEYS.recipes, JSON.stringify(state.recipes)); }
-      function saveFolders() { storageSet(STORAGE_KEYS.folders, JSON.stringify(state.folders)); }
-      function savePlans() { storageSet(STORAGE_KEYS.plans, JSON.stringify(state.plans)); }
-      function saveShopping() { storageSet(STORAGE_KEYS.shopping, JSON.stringify(state.shopping)); }
-      function saveSettings() { storageSet(STORAGE_KEYS.settings, JSON.stringify(state.settings)); }
+      async function syncTestConnection() {
+        readSyncInputsIntoState();
+        if (!state.syncConfig.token) return setSyncBanner("Bitte zuerst ein GitHub-Token eingeben.", "error");
+        try {
+          setSyncBanner("Prüfe Verbindung...", "warning");
+          if (state.syncConfig.gistId) {
+            const g = await gistRequest(`/gists/${state.syncConfig.gistId}`);
+            const vis = g.public ? "ÖFFENTLICH (Warnung: sollte privat sein!)" : "Privat";
+            state.syncLastError = "";
+            updateSyncStatusUI();
+            setSyncBanner(`✓ Verbunden · Sichtbarkeit: ${vis} · Zuletzt geändert: ${formatDateTimeDE(g.updated_at)}`, g.public ? "warning" : "success");
+          } else {
+            const u = await gistRequest("/user");
+            state.syncLastError = "";
+            updateSyncStatusUI();
+            setSyncBanner(`✓ Token gültig (Konto: ${u.login}). Lege nun ein privates Gist an oder trage eine Gist-ID ein.`, "success");
+          }
+        } catch (err) {
+          state.syncLastError = err.message;
+          updateSyncStatusUI();
+          setSyncBanner(err.message || "Verbindung fehlgeschlagen (Offline?).", "error");
+        }
+      }
+      async function syncUpload(skipConflictCheck = false) {
+        if (!document.getElementById("syncModal").classList.contains("hidden")) readSyncInputsIntoState();
+        if (!state.syncConfig.token || !state.syncConfig.gistId) {
+          openSyncModal();
+          setSyncBanner("Bitte Token und Gist-ID eintragen (oder neues privates Gist erstellen).", "warning");
+          return;
+        }
+        try {
+          setSyncBanner("Prüfe Cloud-Stand...", "warning");
+          if (!skipConflictCheck) {
+            const remoteMeta = await gistRequest(`/gists/${state.syncConfig.gistId}`);
+            const remoteUpdated = remoteMeta.updated_at || "";
+            if (state.syncConfig.lastSyncedRemoteAt && remoteUpdated && new Date(remoteUpdated) > new Date(state.syncConfig.lastSyncedRemoteAt)) {
+              const remoteData = await readGistJsonFile(remoteMeta);
+              openSyncPreview(
+                "Sync-Konflikt erkannt",
+                "In der Cloud liegt eine neuere Version von einem anderen Gerät. Möchtest du sie wirklich mit deinem lokalen Stand überschreiben?",
+                "warning",
+                buildSyncPayload(),
+                remoteData,
+                state.syncConfig.lastUploadAt ? formatDateTimeDE(state.syncConfig.lastUploadAt) : "Lokal geändert",
+                formatDateTimeDE(remoteUpdated),
+                "Trotzdem überschreiben",
+                () => syncUpload(true)
+              );
+              return;
+            }
+          }
+          const payload = buildSyncPayload();
+          const updated = await gistRequest(`/gists/${state.syncConfig.gistId}`, {
+            method: "PATCH",
+            body: {
+              files: { [state.syncConfig.filename]: { content: JSON.stringify(payload, null, 2) } }
+            }
+          });
+          state.syncConfig.lastSyncedRemoteAt = updated.updated_at || new Date().toISOString();
+          state.syncConfig.lastUploadAt = new Date().toISOString();
+          state.syncLastError = "";
+          saveSyncConfig();
+          clearSyncDirty();
+          setSyncBanner(`✓ Erfolgreich in Cloud gespeichert (${formatDateTimeDE(state.syncConfig.lastSyncedRemoteAt)})`, "success");
+          showToast("In Cloud gespeichert");
+        } catch (err) {
+          state.syncLastError = err.message;
+          updateSyncStatusUI();
+          setSyncBanner(err.message || "Speichern fehlgeschlagen (Offline?).", "error");
+          showToast("Cloud-Upload fehlgeschlagen");
+        }
+      }
+      async function syncDownload() {
+        if (!document.getElementById("syncModal").classList.contains("hidden")) readSyncInputsIntoState();
+        if (!state.syncConfig.token || !state.syncConfig.gistId) {
+          openSyncModal();
+          setSyncBanner("Bitte Token und Gist-ID eintragen.", "warning");
+          return;
+        }
+        try {
+          setSyncBanner("Lade Cloud-Stand...", "warning");
+          const remoteGist = await gistRequest(`/gists/${state.syncConfig.gistId}`);
+          const remoteData = await readGistJsonFile(remoteGist);
+          openSyncPreview(
+            "Aus Cloud laden",
+            "Möchtest du den folgenden Cloud-Stand übernehmen? Dein lokaler Stand wird dadurch ersetzt.",
+            "warning",
+            buildSyncPayload(),
+            remoteData,
+            state.syncConfig.lastUploadAt ? formatDateTimeDE(state.syncConfig.lastUploadAt) : "Aktuell",
+            formatDateTimeDE(remoteGist.updated_at),
+            "Cloud-Stand übernehmen",
+            () => {
+              importBackupJson(remoteData, "replace");
+              state.syncConfig.lastSyncedRemoteAt = remoteGist.updated_at || new Date().toISOString();
+              state.syncConfig.lastDownloadAt = new Date().toISOString();
+              state.syncLastError = "";
+              saveSyncConfig();
+              clearSyncDirty();
+              renderPlanner(); renderRecipes(); renderShopping(); renderBackupStats();
+              setSyncBanner(`✓ Cloud-Stand übernommen (${formatDateTimeDE(remoteGist.updated_at)})`, "success");
+              showToast("Aus Cloud geladen");
+            }
+          );
+        } catch (err) {
+          state.syncLastError = err.message;
+          updateSyncStatusUI();
+          setSyncBanner(err.message || "Laden fehlgeschlagen (Offline?).", "error");
+          showToast("Cloud-Download fehlgeschlagen");
+        }
+      }
 
       function loadData() {
         try {
@@ -2168,8 +2764,8 @@
           const st = storageGet(STORAGE_KEYS.settings) || storageGet(LEGACY_KEYS.settings);
           if (st) state.settings = { ...state.settings, ...JSON.parse(st) };
 
-          if (!f) saveFolders();
-          if (!storageGet(STORAGE_KEYS.recipes)) saveRecipes();
+          if (!f) storageSet(STORAGE_KEYS.folders, JSON.stringify(state.folders));
+          if (!storageGet(STORAGE_KEYS.recipes)) storageSet(STORAGE_KEYS.recipes, JSON.stringify(state.recipes));
         } catch {
           state.folders = structuredClone(SEED_FOLDERS);
           state.recipes = structuredClone(SEED_RECIPES);
@@ -3273,6 +3869,7 @@
         document.getElementById("extraDept").innerHTML = deptOpts;
 
         loadData();
+        loadSyncConfig();
 
         // Navigation
         document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
@@ -3281,20 +3878,75 @@
         document.getElementById("btnPrintShopping").addEventListener("click", () => window.print());
         document.getElementById("btnOpenImportHeader").addEventListener("click", openImportModal);
         document.getElementById("btnOpenImportRecipes").addEventListener("click", openImportModal);
+        document.getElementById("btnOpenSyncHeader").addEventListener("click", openSyncModal);
+        document.getElementById("btnTabSyncConfig").addEventListener("click", openSyncModal);
+        document.getElementById("btnTabSyncUpload").addEventListener("click", () => syncUpload(false));
+        document.getElementById("btnTabSyncDownload").addEventListener("click", syncDownload);
+        document.getElementById("btnSyncUpload").addEventListener("click", () => syncUpload(false));
+        document.getElementById("btnSyncDownload").addEventListener("click", syncDownload);
+        document.getElementById("btnSyncTest").addEventListener("click", syncTestConnection);
+        document.getElementById("btnSyncCreateGist").addEventListener("click", syncCreatePrivateGist);
+        document.getElementById("btnSyncSaveConfig").addEventListener("click", () => {
+          readSyncInputsIntoState();
+          setSyncBanner("Einstellungen lokal gespeichert.", "success");
+          showToast("Sync-Einstellungen gespeichert");
+        });
+        document.getElementById("btnToggleSyncToken").addEventListener("click", () => {
+          const inp = document.getElementById("syncTokenInput");
+          inp.type = inp.type === "password" ? "text" : "password";
+        });
+        document.getElementById("btnSyncClearConfig").addEventListener("click", () => {
+          openConfirm("Zugangsdaten löschen", "Token und Gist-ID nur aus diesem Browser entfernen? Rezepte und Cloud-Gist bleiben erhalten.", () => {
+            state.syncConfig = { token: "", gistId: "", filename: "menueplaner-sync.json", rememberToken: true, lastSyncedRemoteAt: "", lastUploadAt: "", lastDownloadAt: "" };
+            state.syncLastError = "";
+            try { sessionStorage.removeItem("mp_gist_session_token"); } catch {}
+            saveSyncConfig();
+            document.getElementById("syncTokenInput").value = "";
+            document.getElementById("syncGistIdInput").value = "";
+            document.getElementById("syncFilenameInput").value = "menueplaner-sync.json";
+            setSyncBanner("Zugangsdaten lokal entfernt.", "success");
+            showToast("Sync-Daten gelöscht");
+          });
+        });
+        document.getElementById("btnSyncPreviewConfirm").addEventListener("click", () => {
+          const cb = state.syncPreviewCallback;
+          state.syncPreviewCallback = null;
+          closeModal("syncPreviewModal");
+          if (typeof cb === "function") cb();
+        });
 
-        // Wochenplan
-        document.getElementById("btnPrevWeek").addEventListener("click", () => { state.currentMonday = addDays(state.currentMonday, -7); renderPlanner(); });
-        document.getElementById("btnNextWeek").addEventListener("click", () => { state.currentMonday = addDays(state.currentMonday, 7); renderPlanner(); });
-        document.getElementById("btnThisWeek").addEventListener("click", () => { state.currentMonday = getMonday(new Date()); renderPlanner(); });
-        document.getElementById("toggleBreakfast").addEventListener("change", e => { state.settings.showBreakfast = e.target.checked; saveSettings(); renderPlanner(); });
-        document.getElementById("sidebarFolderFilter").addEventListener("change", e => { state.sidebarFolderFilter = e.target.value; renderPlannerSidebar(); });
-        document.getElementById("sidebarSearch").addEventListener("input", e => { state.sidebarSearch = e.target.value; renderPlannerSidebar(); });
-
+        // Wochenplan-Navigation & Steuerung
+        document.getElementById("btnPrevWeek").addEventListener("click", () => {
+          state.currentMonday = addDays(state.currentMonday, -7);
+          renderPlanner();
+        });
+        document.getElementById("btnNextWeek").addEventListener("click", () => {
+          state.currentMonday = addDays(state.currentMonday, 7);
+          renderPlanner();
+        });
+        document.getElementById("btnThisWeek").addEventListener("click", () => {
+          state.currentMonday = getMonday(new Date());
+          renderPlanner();
+        });
+        document.getElementById("toggleBreakfast").addEventListener("change", e => {
+          state.settings.showBreakfast = e.target.checked;
+          saveSettings();
+          renderPlanner();
+        });
+        document.getElementById("sidebarFolderFilter").addEventListener("change", e => {
+          state.sidebarFolderFilter = e.target.value;
+          renderPlannerSidebar();
+        });
+        document.getElementById("sidebarSearch").addEventListener("input", e => {
+          state.sidebarSearch = e.target.value;
+          renderPlannerSidebar();
+        });
         document.getElementById("btnOpenAutoFill").addEventListener("click", () => {
           populateFolderSelect(document.getElementById("autoFillFolder"), true, true, "ALL");
           document.getElementById("autoFillOverwrite").checked = false;
           document.getElementById("autoFillModal").classList.remove("hidden");
         });
+
         document.getElementById("btnConfirmAutoFill").addEventListener("click", () => {
           const fld = document.getElementById("autoFillFolder").value;
           const overwrite = document.getElementById("autoFillOverwrite").checked;
